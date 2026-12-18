@@ -9,6 +9,7 @@ import kotlin.concurrent.thread
 
 class ProxyVpnService : VpnService() {
     private var tun: ParcelFileDescriptor? = null
+    private var running = false
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent?.action == "STOP") { stopVpn(); return START_NOT_STICKY }
@@ -37,13 +38,17 @@ class ProxyVpnService : VpnService() {
               connect-timeout: 8000
               log-level: warn
         """.trimIndent())
+        running = true
         thread { TProxyService.TProxyStartService(conf.absolutePath, fd) }
         return START_STICKY
     }
 
     private fun stopVpn() {
-        try { TProxyService.TProxyStopService() } catch (e: Exception) {}
-        try { tun?.close() } catch (e: Exception) {}
+        if (running) {
+            try { TProxyService.TProxyStopService() } catch (e: Throwable) {}
+            running = false
+        }
+        try { tun?.close() } catch (e: Throwable) {}
         tun = null
     }
 
