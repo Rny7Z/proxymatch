@@ -36,10 +36,18 @@ class ProxyVpnService : VpnService() {
               udp: 'udp'
             misc:
               connect-timeout: 8000
-              log-level: warn
+              log-level: debug
+              log-file: ${filesDir.absolutePath}/hev.log
         """.trimIndent())
         running = true
-        thread { TProxyService.TProxyStartService(conf.absolutePath, fd) }
+        thread {
+            try {
+                val ok = TProxyService.TProxyStartService(conf.absolutePath, fd)
+                File(filesDir, "crash.txt").writeText("start returned: $ok")
+            } catch (e: Throwable) {
+                File(filesDir, "crash.txt").writeText(e.stackTraceToString())
+            }
+        }
         return START_STICKY
     }
 
