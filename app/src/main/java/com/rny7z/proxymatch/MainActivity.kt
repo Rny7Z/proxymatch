@@ -69,8 +69,9 @@ class MainActivity : Activity() {
             if (info.has("error")) throw Exception("IP gak valid / gak ketemu")
             val city = info.optString("city")
             val country = info.optString("country_code")
-            val org = info.optString("org") // "AS7713 PT Telekomunikasi Indonesia"
-            val asn = Regex("AS(\\d+)").find(org)?.groupValues?.get(1) ?: ""
+            val org = info.optString("org")
+            val asn = info.optString("asn").replace("AS", "", true).trim()
+                .ifEmpty { Regex("AS(\\d+)").find(org)?.groupValues?.get(1) ?: "" }
             val isp = org.replace(Regex("^AS\\d+\\s*"), "")
 
             runOnUiThread {
