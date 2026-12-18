@@ -2,7 +2,10 @@ package com.rny7z.proxymatch
 
 import android.content.Intent
 import android.net.VpnService
+import android.os.Handler
+import android.os.Looper
 import android.os.ParcelFileDescriptor
+import android.widget.Toast
 import hev.sockstun.TProxyService
 import java.io.File
 import kotlin.concurrent.thread
@@ -10,6 +13,12 @@ import kotlin.concurrent.thread
 class ProxyVpnService : VpnService() {
     private var tun: ParcelFileDescriptor? = null
     private var running = false
+
+    private fun show(msg: String) {
+        Handler(Looper.getMainLooper()).post {
+            Toast.makeText(this, msg, Toast.LENGTH_LONG).show()
+        }
+    }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent?.action == "STOP") { stopVpn(); return START_NOT_STICKY }
@@ -43,9 +52,10 @@ class ProxyVpnService : VpnService() {
         thread {
             try {
                 val ok = TProxyService.TProxyStartService(conf.absolutePath, fd)
-                File(filesDir, "crash.txt").writeText("start returned: $ok")
+                val log = try { File(filesDir, "hev.log").readText().takeLast(500) } catch (e: Throwable) { "no log" }
+                show("start returned: $ok\n$log")
             } catch (e: Throwable) {
-                File(filesDir, "crash.txt").writeText(e.stackTraceToString())
+                show("ERROR: $e")
             }
         }
         return START_STICKY
