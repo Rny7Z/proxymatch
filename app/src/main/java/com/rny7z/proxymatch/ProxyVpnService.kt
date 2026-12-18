@@ -1,0 +1,52 @@
+package com.rny7z.proxymatch
+
+import android.content.Intent
+import android.net.VpnService
+import android.os.ParcelFileDescriptor
+import hev.sockstun.TProxyService
+import java.io.File
+import kotlin.concurrent.thread
+
+class ProxyVpnService : VpnService() {
+    private var tun: ParcelFileDescriptor? = null
+
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        if (intent?.action == "STOP") { stopVpn(); return START_NOT_STICKY }
+        val ip = intent?.getStringExtra("ip") ?: return START_NOT_STICKY
+        val port = intent.getIntExtra("port", 1080)
+        stopVpn()
+        tun = Builder()
+            .setSession("ProxyMatch $ip:$port")
+            .setMtu(8500)
+            .addAddress("198.18.0.1", 32)
+            .addRoute("0.0.0.0", 0)
+            .addDnsServer("8.8.8.8")
+            .addDisallowedApplication(packageName)
+            .establish()
+        val fd = tun?.fd ?: return START_NOT_STICKY
+        val conf = File(filesDir, "hev.yml")
+        conf.writeText("""
+            tunnel:
+              mtu: 8500
+              ipv4: 198.18.0.1
+            socks5:
+              port: $port
+              address: $ip
+              udp: 'udp'
+            misc:
+              connect-timeout: 8000
+              log-level: warn
+        """.trimIndent())
+        thread { TProxyService.TProxyStartService(conf.absolutePath, fd) }
+        return START_STICKY
+    }
+
+    private fun stopVpn() {
+        try { TProxyService.TProxyStopService() } catch (e: Exception) {}
+        try { tun?.close() } catch (e: Exception) {}
+        tun = null
+    }
+
+    override fun onRevoke() { stopVpn(); stopSelf() }
+    override fun onDestroy() { stopVpn(); super.onDestroy() }
+}
