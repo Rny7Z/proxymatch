@@ -12,17 +12,17 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
       - name: Build tun2socks native lib
         run: |
           git clone --recursive --depth 1 https://github.com/heiher/hev-socks5-tunnel.git /tmp/hev
           cd /tmp/hev
           $ANDROID_NDK_HOME/ndk-build NDK_PROJECT_PATH=. APP_BUILD_SCRIPT=./Android.mk APP_ABI=arm64-v8a APP_PLATFORM=android-24 -j4
-          find . -name "*.so"
           mkdir -p $GITHUB_WORKSPACE/app/src/main/jniLibs/arm64-v8a
           cp libs/arm64-v8a/libhev-socks5-tunnel.so $GITHUB_WORKSPACE/app/src/main/jniLibs/arm64-v8a/
           $ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-nm -D $GITHUB_WORKSPACE/app/src/main/jniLibs/arm64-v8a/libhev-socks5-tunnel.so | grep Java || true
       - name: Build APK
-        run: ./gradlew assembleDebug
+        run: gradle assembleDebug
       - uses: actions/upload-artifact@v4
         with:
           name: proxymatch-debug-apk
