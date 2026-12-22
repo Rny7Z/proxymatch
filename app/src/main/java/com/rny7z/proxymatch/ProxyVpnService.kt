@@ -1,7 +1,11 @@
 package com.rny7z.proxymatch
 
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
 import android.content.Intent
 import android.net.VpnService
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.os.ParcelFileDescriptor
@@ -20,10 +24,30 @@ class ProxyVpnService : VpnService() {
         }
     }
 
+    private fun goForeground() {
+        val nm = getSystemService(NotificationManager::class.java)
+        if (Build.VERSION.SDK_INT >= 26) {
+            nm.createNotificationChannel(
+                NotificationChannel("vpn", "ProxyMatch", NotificationManager.IMPORTANCE_LOW)
+            )
+        }
+        val notif = if (Build.VERSION.SDK_INT >= 26) {
+            Notification.Builder(this, "vpn")
+        } else {
+            Notification.Builder(this)
+        }
+            .setContentTitle("ProxyMatch")
+            .setContentText("VPN aktif")
+            .setSmallIcon(android.R.drawable.stat_sys_warning)
+            .build()
+        startForeground(1, notif)
+    }
+
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent?.action == "STOP") { stopVpn(); return START_NOT_STICKY }
         val ip = intent?.getStringExtra("ip") ?: return START_NOT_STICKY
         val port = intent.getIntExtra("port", 1080)
+        goForeground()
         stopVpn()
         tun = Builder()
             .setSession("ProxyMatch $ip:$port")
