@@ -33,22 +33,24 @@ class ProxyVpnService : VpnService() {
             .addDnsServer("8.8.8.8")
             .addDisallowedApplication(packageName)
             .establish()
-        val fd = tun?.fd ?: return START_NOT_STICKY
+        val fd = tun?.detachFd() ?: return START_NOT_STICKY
         val conf = File(filesDir, "hev.yml")
-        conf.writeText("""
-            tunnel:
-              mtu: 8500
-              ipv4: 198.18.0.1
-            socks5:
-              port: $port
-              address: $ip
-              udp: 'udp'
-            misc:
-              connect-timeout: 8000
-              log-level: debug
-              log-file: ${filesDir.absolutePath}/hev.log
-        """.trimIndent())
+        conf.writeText(
+            "tunnel:\n" +
+            "  name: tun0\n" +
+            "  mtu: 8500\n" +
+            "  ipv4: 198.18.0.1\n" +
+            "socks5:\n" +
+            "  port: $port\n" +
+            "  address: $ip\n" +
+            "  udp: 'udp'\n" +
+            "misc:\n" +
+            "  connect-timeout: 8000\n" +
+            "  log-level: debug\n" +
+            "  log-file: ${filesDir.absolutePath}/hev.log\n"
+        )
         running = true
+        show("starting $ip:$port")
         thread {
             try {
                 val ok = TProxyService.TProxyStartService(conf.absolutePath, fd)
