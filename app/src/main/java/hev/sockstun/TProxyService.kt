@@ -1,4 +1,4 @@
-package hev.sockstun
+package hev.htproxy
 
 object TProxyService {
     init {
