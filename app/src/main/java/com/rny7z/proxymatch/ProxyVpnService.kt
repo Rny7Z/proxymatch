@@ -10,7 +10,7 @@ import android.os.Build
 import android.os.Handler
 import android.os.ParcelFileDescriptor
 import android.widget.Toast
-import hev.sockstun.TProxyService
+import hev.htproxy.TProxyService
 
 class ProxyVpnService : VpnService() {
     private var tun: ParcelFileDescriptor? = null
