@@ -33,12 +33,12 @@ class ProxyVpnService : VpnService() {
         try {
             val config = """
                 tunnel:
-                  mtu: 8500
+                  mtu: 1400
                   ipv4: 198.18.0.1
                 socks5:
                   port: $port
                   address: $ip
-                  udp: 'udp'
+                  udp: 'tcp'
                 mapdns:
                   address: 198.18.0.2
                   port: 53
@@ -58,7 +58,7 @@ class ProxyVpnService : VpnService() {
 
             val builder = Builder()
                 .setSession("TL Proxy")
-                .setMtu(8500)
+                .setMtu(1400)
                 .addAddress("198.18.0.1", 32)
                 .addRoute("0.0.0.0", 0)
                 .addDnsServer("198.18.0.2")
