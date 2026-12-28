@@ -26,8 +26,8 @@ class ProxyVpnService : VpnService() {
         }
         try {
             goForeground()
-            val fd = Builder().setSession("TL PROXY").setMtu(1500)
-                .addAddress("10.0.0.2", 32).addRoute("0.0.0.0", 0)
+            val fd = Builder().setSession("TL PROXY").setMtu(8500)
+                .addAddress("198.18.0.1", 32).addRoute("0.0.0.0", 0)
                 .addDnsServer("8.8.8.8")
                 .addDisallowedApplication(packageName)
                 .establish()
@@ -39,12 +39,21 @@ class ProxyVpnService : VpnService() {
             val cfg = File(filesDir, "hev.yml")
             cfg.writeText("""
                 tunnel:
-                  mtu: 1500
+                  name: tun0
+                  mtu: 8500
+                  multi-queue: false
+                  ipv4: 198.18.0.1
+                  ipv6: 'fc00::1'
+                  icmp: 'off'
                 socks5:
-                  address: $ip
                   port: $port
+                  address: $ip
                   udp: 'udp'
                 misc:
+                  task-stack-size: 24576
+                  tcp-buffer-size: 65536
+                  connect-timeout: 10000
+                  log-file: stderr
                   log-level: warn
             """.trimIndent())
             running = true
