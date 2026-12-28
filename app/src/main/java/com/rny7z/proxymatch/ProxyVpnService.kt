@@ -28,7 +28,9 @@ class ProxyVpnService : VpnService() {
             goForeground()
             val fd = Builder().setSession("TL PROXY").setMtu(1500)
                 .addAddress("10.0.0.2", 32).addRoute("0.0.0.0", 0)
-                .addDnsServer("8.8.8.8").establish()
+                .addDnsServer("8.8.8.8")
+                .addDisallowedApplication(packageName)
+                .establish()
             if (fd == null) {
                 Toast.makeText(this, "Izin VPN ditolak", Toast.LENGTH_LONG).show()
                 stopSelf(); return START_NOT_STICKY
