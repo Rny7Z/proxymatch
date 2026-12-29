@@ -38,7 +38,7 @@ class ProxyVpnService : VpnService() {
                 socks5:
                   port: $port
                   address: $ip
-                  udp: 'tcp'
+                  udp: 'udp'
                 mapdns:
                   address: 198.18.0.2
                   port: 53
